@@ -5,7 +5,7 @@
 -- 1. Bảng dữ liệu (sản phẩm, khách, chiến dịch)
 create table if not exists public.bh_items (
   id text primary key,
-  col text not null check (col in ('products','convos','campaigns')),
+  col text not null check (col in ('products','convos','campaigns','settings')),
   data jsonb not null default '{}'::jsonb,
   updated_at timestamptz not null default now()
 );

@@ -184,6 +184,7 @@ td.n{font-variant-numeric:tabular-nums}
 .vl time{font-size:13px;color:var(--mut);padding-top:12px;font-variant-numeric:tabular-nums}
 .bud{margin:6px 0}.bud .row{display:flex;justify-content:space-between;gap:8px;font-size:15px}
 .bud .tr{height:10px;background:var(--card);border-radius:99px;overflow:hidden;margin:4px 0 2px}.bud .tr i{display:block;height:100%;background:var(--red)}
+.seo{background:var(--card);border-radius:10px;padding:10px 12px;margin-top:8px}.seo .row{display:flex;justify-content:space-between;gap:8px;align-items:center}.seo ul{list-style:none;padding:0;margin:6px 0;font-size:14px}.seo li.y{color:var(--mut)}.seo li.n{color:var(--redt);font-weight:500}.tag.ok{background:#1f7a3d;color:#fff;border-color:transparent}
 .rev{background:var(--card);border-radius:10px;padding:10px 12px;margin:6px 0}
 </style>
 <section data-v="chien-dich">
@@ -210,7 +211,7 @@ td.n{font-variant-numeric:tabular-nums}
    <div class="two">
         <div><label for="crate">Tốc độ đọc</label><select id="crate"><option value="0.9">Chậm</option><option value="1" selected>Vừa</option><option value="1.15">Nhanh</option></select></div>
    </div>
-   <div style="margin-top:12px"><button class="pri" id="gen" style="width:100%">Soạn kế hoạch chiến dịch</button></div>
+   <div style="margin-top:12px;display:grid;gap:8px"><button type="button" id="shopbtn">Thông tin shop (SĐT, giao hàng, ưu đãi)</button><button class="pri" id="gen" style="width:100%">Soạn kế hoạch chiến dịch</button></div>
    <div class="hint" id="genmsg"></div>
   </div>
   <div class="box plan" id="plan"><div class="empty">Kế hoạch chiến dịch sẽ hiện ở đây: tệp khách, ngân sách, nội dung bài, lời thuyết minh, và bản để dán vào Trình quản lý quảng cáo Facebook. Mọi ô đều sửa được.</div></div>

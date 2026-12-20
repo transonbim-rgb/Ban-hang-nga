@@ -9,8 +9,8 @@ const ago=t=>{if(!t)return'';const s=(Date.now()-t)/1e3;if(s<3600)return Math.ma
 const L=a=>Array.isArray(a)?a:[];
 const CAT={keo:'Kẹo bánh',thit:'Thịt hộp',khac:'Khác'};
 const ST={moi:'Chờ trả lời',dang:'Đang tư vấn',chot:'Đã chốt',bo:'Không mua'};
-const S={products:[],convos:[],campaigns:[],sel:null,sb:null,plan:null,pre:null,media:[]};
-const COLS=['products','convos','campaigns'];
+const S={products:[],convos:[],campaigns:[],settings:[],sel:null,sb:null,plan:null,pre:null,media:[]};
+const COLS=['products','convos','campaigns','settings'];
 const ls={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
 
 /* ---------- Supabase ---------- */
@@ -164,9 +164,17 @@ function renderStock(){
 }
 function prodDlg(p){
  p=p||{id:uid(),cat:'keo',unit:'hộp',min:10};
- dialog(`<h3>${p.name?'Sửa sản phẩm':'Thêm sản phẩm'}</h3><label for="pn">Tên sản phẩm</label><input id="pn" value="${esc(p.name||'')}" required><div class="two"><div><label for="pc">Loại</label><select id="pc">${Object.entries(CAT).map(([k,t])=>`<option value="${k}"${k===p.cat?' selected':''}>${t}</option>`).join('')}</select></div><div><label for="pu">Đơn vị</label><input id="pu" value="${esc(p.unit||'')}"></div></div><div class="two"><div><label for="ps">Tồn kho</label><input id="ps" type="number" inputmode="numeric" value="${esc(p.stock??'')}"></div><div><label for="pm">Báo sắp hết khi ≤</label><input id="pm" type="number" inputmode="numeric" value="${esc(p.min??10)}"></div></div><div class="two"><div><label for="pp">Giá bán (₫)</label><input id="pp" type="number" inputmode="numeric" value="${esc(p.price??'')}"></div><div><label for="pe">Hạn dùng</label><input id="pe" type="date" value="${esc(p.exp||'')}"></div></div><label for="pnt">Điểm nổi bật (để soạn quảng cáo)</label><textarea id="pnt" placeholder="VD: kẹo Alenka chính hãng, vị sữa, hộp quà đẹp...">${esc(p.note||'')}</textarea>${p.name?'<div style="margin-top:10px"><button type="button" id="pdel">Xóa sản phẩm</button></div>':''}`,()=>{
+ dialog(`<h3>${p.name?'Sửa sản phẩm':'Thêm sản phẩm'}</h3><label for="pn">Tên sản phẩm</label><input id="pn" value="${esc(p.name||'')}" required><div class="two"><div><label for="pc">Loại</label><select id="pc">${Object.entries(CAT).map(([k,t])=>`<option value="${k}"${k===p.cat?' selected':''}>${t}</option>`).join('')}</select></div><div><label for="pu">Đơn vị</label><input id="pu" value="${esc(p.unit||'')}"></div></div><div class="two"><div><label for="ps">Tồn kho</label><input id="ps" type="number" inputmode="numeric" value="${esc(p.stock??'')}"></div><div><label for="pm">Báo sắp hết khi ≤</label><input id="pm" type="number" inputmode="numeric" value="${esc(p.min??10)}"></div></div><div class="two"><div><label for="pp">Giá bán (₫)</label><input id="pp" type="number" inputmode="numeric" value="${esc(p.price??'')}"></div><div><label for="pe">Hạn dùng</label><input id="pe" type="date" value="${esc(p.exp||'')}"></div></div><label for="pnt">Điểm nổi bật (1 câu, để soạn quảng cáo)</label><textarea id="pnt" placeholder="VD: Sô-cô-la sữa Nga nổi tiếng với bao bì em bé quen thuộc">${esc(p.note||'')}</textarea>
+<details ${p.origin||p.size?'open':''} style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Thông tin để bài quảng cáo đầy đủ, chuẩn SEO</summary>
+<div class="two"><div><label for="por">Xuất xứ / thương hiệu</label><input id="por" value="${esc(p.origin||'')}" placeholder="Nga – Krasny Oktyabr"></div><div><label for="psz">Quy cách</label><input id="psz" value="${esc(p.size||'')}" placeholder="Thanh 90g / thùng 24 lon"></div></div>
+<label for="pig">Thành phần chính</label><input id="pig" value="${esc(p.ingr||'')}" placeholder="Sữa, ca cao, đường...">
+<label for="pst">Bảo quản</label><input id="pst" value="${esc(p.store||'')}" placeholder="Nơi khô ráo, thoáng mát, tránh nắng">
+<label for="pus">Cách dùng</label><input id="pus" value="${esc(p.usage||'')}" placeholder="Ăn liền / hâm nóng 3 phút...">
+<label for="pkw">Từ khóa khách hay tìm (cách nhau dấu phẩy)</label><input id="pkw" value="${esc(p.kw||'')}" placeholder="kẹo Alenka, sô cô la Nga">
+<label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input id="plg" type="checkbox" style="width:auto" ${p.legal?'checked':''}> Có tem nhãn phụ tiếng Việt và giấy tờ nhập khẩu</label>
+</details>${p.name?'<div style="margin-top:10px"><button type="button" id="pdel">Xóa sản phẩm</button></div>':''}`,()=>{
   const name=val('pn').trim();if(!name)return false;
-  put('products',{...p,name,cat:val('pc'),unit:val('pu'),stock:+val('ps')||0,min:+val('pm')||10,price:+val('pp')||0,exp:val('pe'),note:val('pnt')});
+  put('products',{...p,name,cat:val('pc'),unit:val('pu'),stock:+val('ps')||0,min:+val('pm')||10,price:+val('pp')||0,exp:val('pe'),note:val('pnt'),origin:val('por').trim(),size:val('psz').trim(),ingr:val('pig').trim(),store:val('pst').trim(),usage:val('pus').trim(),kw:val('pkw').trim(),legal:!!document.getElementById('plg')?.checked});
  });
  $('#pdel')?.addEventListener('click',()=>{del('products',p.id);$('#dlg').close()});
 }
@@ -219,6 +227,86 @@ function lineSplit(dur,texts){
  dur=Math.max(4,Math.round(dur||15));const w=texts.map(t=>Math.max(1,t.split(/\s+/).length));const tot=w.reduce((a,b)=>a+b,0);
  let t=0;return texts.map((x,i)=>{const s=t;t=i===texts.length-1?dur:Math.min(dur,Math.round(t+dur*w[i]/tot));return{start:s,end:t,text:x}});
 }
+/* ---------- thông tin shop ---------- */
+const shop=()=>(S.settings||[]).find(x=>x.id==='shop')||{};
+function shopDlg(){
+ const s=shop();
+ dialog(`<h3>Thông tin shop</h3><p class="mut">Dùng để ghi cuối mỗi bài quảng cáo.</p><label for="sn">Tên shop / trang</label><input id="sn" value="${esc(s.name||'')}" placeholder="VD: Hàng Nga Chính Hãng"><div class="two"><div><label for="sph">Số điện thoại / Zalo</label><input id="sph" inputmode="tel" value="${esc(s.phone||'')}"></div><div><label for="sar">Khu vực bán</label><input id="sar" value="${esc(s.area||'')}" placeholder="TP.HCM"></div></div><label for="sad">Địa chỉ cửa hàng (tùy chọn)</label><input id="sad" value="${esc(s.address||'')}"><label for="ssh">Giao hàng</label><input id="ssh" value="${esc(s.ship||'')}" placeholder="VD: Giao toàn quốc, nội thành giao trong ngày, kiểm tra hàng trước khi nhận"><label for="spr">Ưu đãi đang chạy (để trống nếu không có)</label><input id="spr" value="${esc(s.promo||'')}" placeholder="VD: Mua 10 tặng 1 đến hết 31/1">`,()=>{
+  put('settings',{id:'shop',name:val('sn').trim(),phone:val('sph').trim(),area:val('sar').trim(),address:val('sad').trim(),ship:val('ssh').trim(),promo:val('spr').trim()});
+ });
+}
+
+/* ---------- soạn bài chuẩn SEO ---------- */
+const KW={keo:['kẹo Nga','bánh kẹo Nga nhập khẩu','kẹo Nga chính hãng','quà Tết'],thit:['thịt hộp Nga','đồ hộp Nga nhập khẩu','thịt hầm đóng hộp','thực phẩm dự trữ'],khac:['hàng Nga nhập khẩu','thực phẩm Nga']};
+const cap=s=>s?s[0].toUpperCase()+s.slice(1):'';
+const noMark=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D');
+const hashtag=s=>'#'+noMark(s).split(/[^a-zA-Z0-9]+/).filter(w=>w&&!/\d/.test(w)).map(w=>w[0].toUpperCase()+w.slice(1)).join('');
+const fmtDate=s=>{const[y,m,d]=(s||'').split('-');return d?`${d}/${m}/${y}`:''};
+function keywords(p,area){
+ const own=(p.kw||'').split(',').map(s=>s.trim()).filter(Boolean);
+ const base=KW[p.cat]||KW.khac;const k=[...own,p.name,...base];
+ if(area)k.push(base[0]+' '+area.split(',')[0].trim());
+ return[...new Set(k.map(s=>s.trim()).filter(Boolean))];
+}
+const ANG={
+ keo:[
+  {angle:'Quà tặng',short:'quà biếu Tết ý nghĩa',hook:(n,k)=>`🎁 Đang tìm quà biếu Tết khác biệt? ${n} – ${k} chính hãng, vị ngon chuẩn Nga, ai nhận cũng thích.`,intro:n=>`Không chỉ là món ngọt quen thuộc của nhiều thế hệ người Nga, ${n} còn là món quà tinh tế để biếu ông bà, đối tác, đồng nghiệp hay làm quà cho bé.`,ben:['Hương vị đặc trưng, khác hẳn bánh kẹo trong nước','Hợp làm quà biếu Tết, quà tặng sự kiện, quà cho bé']},
+  {angle:'Chính hãng, rõ nguồn gốc',short:'hàng nhập khẩu rõ nguồn gốc',hook:(n,k)=>`🇷🇺 Mua ${k} sao cho đúng hàng thật? ${n} tại shop nhập khẩu từ Nga, xem được hạn dùng từng lô.`,intro:n=>`Thị trường có nhiều kẹo Nga trôi nổi, không rõ hạn dùng. Shop chỉ bán ${n} có nguồn gốc rõ ràng, chụp ảnh hàng thật và hạn dùng gửi anh/chị trước khi chốt đơn.`,ben:['Gửi ảnh hàng thật và hạn dùng từng lô trước khi mua','Hương vị đúng chuẩn Nga, không pha trộn hàng trôi nổi']},
+  {angle:'Giá & tiện',short:'giá tốt, giao tận nhà',hook:(n,k,pr,ar)=>`💥 ${cap(k)} giá chỉ ${pr} – ${n} giao tận nhà${ar?' '+ar:''}.`,intro:n=>`Muốn ăn thử ${n} mà ngại ra cửa hàng? Chỉ cần nhắn tin, shop giao tận nơi, mua số lượng có giá sỉ cho đại lý, cửa hàng, công ty đặt quà.`,ben:['Mua lẻ hay mua sỉ đều có giá tốt','Đặt hàng nhanh qua tin nhắn, giao tận nơi']}
+ ],
+ thit:[
+  {angle:'Bữa ăn tiện lợi',short:'bữa cơm nhanh đủ chất',hook:(n,k)=>`🍲 Bữa cơm nhanh mà vẫn đủ chất? ${n} – ${k} mở nắp là dùng ngay.`,intro:n=>`Những hôm bận rộn, chỉ cần một hộp ${n} là có ngay món mặn đậm đà cho cả nhà: ăn liền với cơm, bánh mì, hoặc nấu cùng rau củ, mì, khoai tây.`,ben:['Tiện lợi: mở nắp ăn liền, không cần sơ chế','Chế biến được nhiều món: kho, xào, nấu súp, kẹp bánh mì']},
+  {angle:'Đi phượt, cắm trại, dự trữ',short:'đồ ăn mang theo, dự trữ',hook:(n,k)=>`🏕️ Đi phượt, cắm trại hay dự trữ trong nhà? ${n} – ${k} gọn nhẹ, để lâu, mở ra là ăn.`,intro:n=>`${n} là lựa chọn quen thuộc của dân đi phượt và các gia đình thích dự trữ đồ ăn: hộp kín, dễ mang theo, không cần tủ lạnh khi chưa mở nắp.`,ben:['Gọn nhẹ, dễ mang theo khi đi xa','Hợp dự trữ trong nhà cho những ngày bận rộn']},
+  {angle:'Giá sỉ cho quán',short:'giá sỉ cho quán ăn',hook:(n,k,pr)=>`🍻 Quán nhậu, quán ăn cần món nhanh mà lạ miệng? ${cap(k)} ${n} giá chỉ ${pr}, lấy thùng có giá sỉ.`,intro:n=>`${n} chế biến nhanh thành nhiều món nhậu, món ăn kèm hấp dẫn. Shop có giá sỉ theo thùng cho quán ăn, quán nhậu và đại lý.`,ben:['Giá sỉ theo thùng cho quán và đại lý','Chế biến nhanh, đổi món cho thực đơn']}
+ ],
+ khac:[
+  {angle:'Chính hãng',short:'hàng nhập khẩu',hook:(n,k)=>`🇷🇺 ${n} – ${k} chính hãng tại shop.`,intro:n=>`Shop chuyên ${n} nhập khẩu từ Nga, có nguồn gốc rõ ràng.`,ben:['Nguồn gốc rõ ràng']},
+  {angle:'Quà tặng',short:'quà tặng',hook:(n,k)=>`🎁 Quà tặng độc đáo: ${n} – ${k}.`,intro:n=>`${n} là món quà lạ, ý nghĩa cho người thân.`,ben:['Hợp làm quà']},
+  {angle:'Giá & tiện',short:'giá tốt',hook:(n,k,pr)=>`💥 ${cap(k)} giá chỉ ${pr}.`,intro:n=>`Đặt ${n} qua tin nhắn, giao tận nơi.`,ben:['Giao tận nơi']}
+ ]
+};
+function buildPost(p,i,area){
+ const s=shop(),kws=keywords(p,area),main=kws[0],a=(ANG[p.cat]||ANG.khac)[i];
+ const pr=`${vnd(p.price)}/${p.unit||'sp'}`;const ar=area?area.split(',')[0].trim():'';
+ const ben=[...a.ben];
+ if(p.note)ben.unshift(p.note.replace(/\.$/,''));
+ if(p.legal)ben.push('Hàng nhập khẩu có tem nhãn phụ tiếng Việt, giấy tờ đầy đủ');
+ ben.push(`Giá ${pr}${i===2?'':', mua số lượng có giá sỉ'}`);
+ const info=[['Xuất xứ',p.origin],['Quy cách',p.size],['Thành phần',p.ingr],['Hạn sử dụng',p.exp?fmtDate(p.exp):''],['Bảo quản',p.store],['Cách dùng',p.usage]].filter(r=>r[1]);
+ const tags=[...new Set([...kws.slice(0,5).map(hashtag),hashtag(s.name||'HangNga'),'#HangNgaChinhHang'])].slice(0,7);
+ const contact=[`👉 Nhắn tin ngay cho ${s.name||'shop'} để được tư vấn và giữ hàng!`,s.phone?`📞 Hotline/Zalo: ${s.phone}`:'',s.address?`📍 ${s.address}`:''].filter(Boolean);
+ const text=[a.hook(p.name,main,pr,ar),'',a.intro(p.name),'',`✅ Vì sao nên chọn ${p.name}?`,...ben.map(b=>'• '+b),
+  ...(info.length?['',`📦 Thông tin sản phẩm`,...info.map(([k,v])=>`• ${k}: ${v}`)]:[]),
+  '',`💰 Giá: ${pr}`,...(s.promo?[`🎁 Ưu đãi: ${s.promo}`]:[]),`🚚 ${s.ship||'Giao hàng tận nơi'}${ar&&!(s.ship||'').includes(ar)?' – '+ar:''}`,
+  '',...contact,'',tags.join(' ')].join('\n');
+ let headline=`${cap(main)} chính hãng – ${a.short}`;if(headline.length>60)headline=`${cap(main)} – ${a.short}`;
+ return{angle:a.angle,headline,text,cta:'Gửi tin nhắn',kw:main};
+}
+function seoCheck(d,p){
+ const t=d.text||'',h=d.headline||'',k=(d.kw||'').toLowerCase();
+ const words=t.replace(/#\S+/g,'').split(/\s+/).filter(Boolean).length;
+ const tags=(t.match(/#[\p{L}\p{N}_]+/gu)||[]).length;
+ const phone=/(\+?84|0)[\s.]?\d([\s.]?\d){7,9}/.test(t);
+ const risky=/(tốt nhất|số 1|100%|chữa|trị bệnh|giảm cân)/i.exec(t);
+ const c=[
+  [words>=120&&words<=450,`Độ dài ${words} chữ (nên 120–450)`],
+  [!!k&&h.toLowerCase().includes(k),'Tiêu đề có từ khóa chính'],
+  [!!k&&t.slice(0,125).toLowerCase().includes(k),'Từ khóa nằm trong 125 ký tự đầu (trước “Xem thêm”)'],
+  [h.length>0&&h.length<=60,`Tiêu đề ${h.length} ký tự (≤ 60)`],
+  [/giá/i.test(t)&&/\d/.test(t),'Có giá rõ ràng'],
+  [/xuất xứ|nhập khẩu/i.test(t),'Có nguồn gốc / xuất xứ'],
+  [/(nhắn|inbox|gọi|liên hệ|đặt hàng)/i.test(t),'Có lời kêu gọi hành động'],
+  [phone,'Có số điện thoại / Zalo'],
+  [tags>=3&&tags<=8,`${tags} hashtag (nên 3–8)`],
+  [!risky,risky?`Tránh cụm “${risky[0]}” (dễ bị Facebook từ chối)`:'Không có từ ngữ dễ bị từ chối']
+ ];
+ const miss=p?[['Xuất xứ',p.origin],['Quy cách',p.size],['Thành phần',p.ingr],['Bảo quản',p.store],['Cách dùng',p.usage]].filter(r=>!r[1]).map(r=>r[0]):[];
+ return{c,score:c.filter(x=>x[0]).length,total:c.length,miss};
+}
+function seoHtml(d,p){
+ const r=seoCheck(d,p);const good=r.score>=r.total-1;
+ return `<div class="seo"><div class="row"><b>Điểm SEO: ${r.score}/${r.total}</b><span class="tag ${good?'ok':'warn'}">${good?'Đạt':'Cần bổ sung'}</span></div><ul>${r.c.map(([ok,t])=>`<li class="${ok?'y':'n'}">${ok?'✓':'✗'} ${esc(t)}</li>`).join('')}</ul>${r.miss.length?`<div class="mut">Sản phẩm còn thiếu: ${esc(r.miss.join(', '))}. Điền ở Kho hàng → Sửa để bài đầy đủ hơn.</div>`:''}${!shop().phone?'<div class="mut">Chưa có số điện thoại shop: bấm “Thông tin shop”.</div>':''}</div>`;
+}
 function makePlan(){
  const p=P($('#cp').value);if(!p){$('#genmsg').textContent='Chọn sản phẩm trước.';return}
  if(S.media.some(m=>m.busy)){$('#genmsg').textContent='Đợi đọc xong video đã chọn.';return}
@@ -229,11 +317,8 @@ function makePlan(){
  const media=S.media.filter(m=>!m.err);
  const imgs=media.filter(m=>m.type==='image').map(m=>m.name),vids=media.filter(m=>m.type==='video');
  const pick=i=>vids[i]?.name||imgs[i]||vids[0]?.name||imgs[0]||'';
- const ads=[
-  {angle:'Quà tặng',headline:`${p.name} – món quà chuẩn vị Nga`,text:`Tìm quà biếu khác biệt? ${note}. Đóng gói đẹp, hợp biếu Tết, biếu sếp, biếu ông bà. Giá chỉ ${vnd(price)}/${p.unit||'sp'}, giao nhanh trong ngày.${urgent} Nhắn shop để được tư vấn chọn quà.`,cta:'Gửi tin nhắn',media:pick(0)},
-  {angle:'Chính hãng, rõ nguồn gốc',headline:`Hàng Nga nhập khẩu – đủ tem nhãn, giấy tờ`,text:`${p.name} nhập trực tiếp từ Nga, có tem nhãn phụ tiếng Việt và giấy tờ nhập khẩu đầy đủ. ${note}. Mua tận gốc, không lo hàng trôi nổi. Nhắn shop xem ảnh hàng thật và hạn dùng từng lô.`,cta:'Gửi tin nhắn',media:pick(1)},
-  {angle:'Giá & tiện',headline:`${vnd(price)} – giao tận nhà ${val('carea')||''}`.trim(),text:`${p.name} giá ${vnd(price)}/${p.unit||'sp'}. Mua số lượng có giá sỉ. Giao tận nơi, kiểm tra hàng rồi mới thanh toán.${urgent} Nhắn ngay để giữ hàng.`,cta:'Gửi tin nhắn',media:pick(2)}
- ];
+ const area=val('carea').trim()||shop().area||'';
+ const ads=[0,1,2].map(i=>({...buildPost(p,i,area),media:pick(i)}));
  const n=Math.max(1,Math.min(3,media.length||3));const each=Math.round(per/n/1000)*1000;
  const maxMsg=Math.max(8000,Math.round(price*0.12/1000)*1000),cpo=Math.max(20000,Math.round(price*0.3/1000)*1000);
  const split=Array.from({length:n},(_,i)=>({item:`Mẫu ${i+1} · ${ads[i].angle}${ads[i].media?' · '+ads[i].media:''}`,per_day:each,why:'Chia đều để so sánh công bằng trong giai đoạn thử.'}));
@@ -241,7 +326,7 @@ function makePlan(){
  S.plan={product:p.id,name:`${p.name} · ${A.interests[0]} · ${today().slice(5)}`,objective:val('cobj'),budget_per_day:per,days,
   audience:{...A,interests:[...A.interests],locations:[val('carea')||'TP.HCM, bán kính 15km'],exclude:['Khách đã mua (tải danh sách SĐT từ Hộp thư lên làm Đối tượng tùy chỉnh rồi loại trừ)','Người đã nhắn tin trang trong 30 ngày'],why:A.why+(segs.length?` Khách đã chốt thuộc nhóm: ${segs.join(', ')}.`:'')+(who?` Ghi chú của anh: ${who}`:'')},
   diagnosis:'Tệp rộng (nhiều tỉnh, độ tuổi 18–65, Facebook tự mở rộng) khiến quảng cáo đến người chỉ tò mò. Thu hẹp theo khu vực giao được, độ tuổi người mua thật và tắt “Advantage+ đối tượng” giai đoạn đầu.',
-  ads,voiceovers:vo,
+  ads,voiceovers:vo,keywords:keywords(p,val('carea').trim()||shop().area||''),
   budget:{per_day:per,days,total:per*days,why:`Chạy ${n} mẫu song song, mỗi mẫu cần khoảng 3 ngày và 10–15 tin nhắn mới đủ để đánh giá.`,split,test:`3 ngày đầu chạy đều ${n} mẫu, không sửa quảng cáo.`,scale:`Mẫu nào có chi phí mỗi tin nhắn dưới ${vnd(maxMsg)} và ra đơn: tăng 20–30% ngân sách mỗi 2 ngày.`,stop:`Tắt mẫu có chi phí mỗi tin nhắn trên ${vnd(maxMsg)} sau 3 ngày, hoặc tiêu quá ${vnd(cpo*2)} mà chưa ra đơn.`},
   kpi:{max_cost_per_message:maxMsg,target_cost_per_order:cpo,notes:'Ngưỡng tính theo giá bán; sửa lại nếu biên lợi nhuận khác.'},
   tips:['Video dọc 9:16, 3 giây đầu cho thấy sản phẩm thật và giá.','Chữ trên ảnh ít, để thông tin ở phần nội dung.','Trả lời tin nhắn trong 5 phút đầu, tỉ lệ chốt cao hơn hẳn.','Gắn “Đến từ chiến dịch” cho mỗi khách để biết mẫu nào ra đơn.'],
@@ -250,6 +335,7 @@ function makePlan(){
  $('#genmsg').textContent='';renderPlan();$('#plan').scrollIntoView({block:'start',behavior:'smooth'});
 }
 $('#gen').addEventListener('click',makePlan);
+$('#shopbtn').addEventListener('click',shopDlg);
 
 /* ---------- chiến dịch: hiển thị & sửa ---------- */
 const ts=s=>{const ms=Math.round((+s||0)*1000);const h=Math.floor(ms/36e5),m=Math.floor(ms/6e4)%60,se=Math.floor(ms/1e3)%60;return[h,m,se].map(n=>String(n).padStart(2,'0')).join(':')+','+String(ms%1000).padStart(3,'0')};
@@ -296,7 +382,7 @@ function renderPlan(){
   <div class="acts" style="margin-top:8px">${'speechSynthesis' in window?'<button class="gold" data-a="play">Nghe thử cùng video</button><button data-a="stop">Dừng</button>':''}<button data-a="cptext">Chép lời thuyết minh</button><button data-a="cpsrt">Chép phụ đề SRT</button></div></div>`).join('');
   L(x.voiceovers).forEach(async(v,vi)=>{const u=await mediaUrl(x,v.media);const el=document.querySelector(`.vo[data-vi="${vi}"] video`);if(el){if(u)el.src=u;else el.replaceWith(Object.assign(document.createElement('div'),{className:'mut',textContent:'Không còn tệp video — vẫn chép được lời.'}))}});
  }
- $('#pads').innerHTML=L(x.ads).map((d,i)=>`<div class="ad"><span class="tag">${esc(d.angle)}</span>${d.media?` <span class="tag warn">${esc(d.media)}</span>`:''}<label>Tiêu đề</label>${ed(`ads.${i}.headline`,d.headline)}<label>Nội dung</label>${ed(`ads.${i}.text`,d.text,true)}<div class="acts" style="margin-top:6px"><button data-copyad="${i}">Chép bài này</button></div></div>`).join('');
+ $('#pads').innerHTML=(L(x.keywords).length?`<div class="mut" style="margin-bottom:6px">Từ khóa: ${esc(L(x.keywords).join(' · '))}</div>`:'')+L(x.ads).map((d,i)=>`<div class="ad"><span class="tag">${esc(d.angle)}</span>${d.media?` <span class="tag warn">${esc(d.media)}</span>`:''}<label>Tiêu đề</label>${ed(`ads.${i}.headline`,d.headline)}<label>Nội dung</label><textarea data-p="ads.${i}.text" rows="18">${esc(d.text)}</textarea><div data-seo="${i}">${seoHtml(d,p)}</div><div class="acts" style="margin-top:6px"><button data-copyad="${i}">Chép bài này</button></div></div>`).join('');
  $('#pkpi').textContent=`Tắt nhóm quảng cáo nếu chi phí mỗi tin nhắn vượt ${vnd(x.kpi?.max_cost_per_message)}. Mục tiêu chi phí mỗi đơn: ${vnd(x.kpi?.target_cost_per_order)}. ${x.kpi?.notes||''}`;
  $('#ptips').innerHTML=L(x.tips).map(t=>`<li>${esc(t)}</li>`).join('');
 }
@@ -306,6 +392,7 @@ function setPath(o,path,v){const k=path.split('.');let t=o;for(let i=0;i<k.lengt
  else if(['age_min','age_max','budget_per_day','days'].includes(last))v=+v||0;
  t[last]=v;
  if(last==='budget_per_day'||last==='days'){const bd=o.budget||(o.budget={});bd.per_day=o.budget_per_day;bd.days=o.days;bd.total=o.budget_per_day*o.days;const n=L(bd.split).length||1;bd.split.forEach(s=>s.per_day=Math.round(o.budget_per_day/n/1000)*1000)}}
+$('#plan').addEventListener('input',e=>{const p=e.target.dataset.p;if(!p||!S.plan||!p.startsWith('ads.'))return;setPath(S.plan,p,e.target.value);const i=+p.split('.')[1];const box=document.querySelector(`[data-seo="${i}"]`);if(box)box.innerHTML=seoHtml(S.plan.ads[i],P(S.plan.product))});
 $('#plan').addEventListener('change',e=>{const p=e.target.dataset.p;if(!p||!S.plan)return;setPath(S.plan,p,e.target.value);if(/budget_per_day|days/.test(p))renderPlan()});
 let playing=null;
 function stopVO(){if(playing){playing.v.pause();playing.stop=true;playing.box.querySelectorAll('.vl').forEach(r=>r.classList.remove('on'));playing=null}try{speechSynthesis.cancel()}catch{}}
