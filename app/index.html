@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quản lý bán hàng Nga</title>
+<meta name="theme-color" content="#b3202a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bán hàng Nga">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141012);--ink:light-dark(#1d1416,#f3ecea);--mut:light-dark(#6d6062,#b5a8a9);--line:light-dark(#eadfdf,#352b2d);--card:light-dark(#faf6f5,#1f191b);--red:light-dark(#b3202a,#9e1d26);--redt:light-dark(#b3202a,#ff7a82);--gold:#e8a91c;--zalo:light-dark(#0068ff,#4d94ff);--fb:light-dark(#5b4fd6,#998fff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+textarea{resize:vertical;min-height:80px}
+button{cursor:pointer;border:0;border-radius:10px;padding:10px 16px;min-height:44px;background:var(--card);font-weight:600}
+button.pri{background:var(--red);color:#fff}button.gold{background:var(--gold);color:#241a00}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
+h2{font-size:24px;line-height:1.15;margin:0 0 4px}h3{font-size:18px;margin:0 0 6px}
+.mut{color:var(--mut);font-size:14px}.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--card);border:1px solid var(--line)}
+.zalo{color:#fff;background:var(--zalo);border-color:transparent}.fb{color:#fff;background:var(--fb);border-color:transparent}
+.warn{background:var(--gold);color:#241a00;border-color:transparent}.bad{background:var(--red);color:#fff;border-color:transparent}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<style>
+.gate{min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--red);color:#fff}
+.gate form{width:min(420px,100%);background:var(--bg);color:var(--ink);border-radius:18px;padding:24px}
+.gate h1{font-size:30px;line-height:1.1;margin:0 0 6px}.gate .gmsg{color:var(--redt);font-size:14px;margin-top:10px;min-height:1em}
+.gate button{width:100%;margin-top:14px}
+#app[hidden],.gate[hidden]{display:none}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.tools button{background:rgba(255,255,255,.15);color:#fff;min-height:36px;padding:6px 12px;font-size:14px}
+</style>
+<div class="gate" id="g-setup" hidden><form id="f-setup"><h1>Bán hàng Nga</h1><p class="mut">Cài đặt lần đầu trên máy này: dán địa chỉ và khóa anon của dự án Supabase (Project Settings → API).</p>
+<label for="su">Project URL</label><input id="su" placeholder="https://xxxx.supabase.co" autocomplete="off">
+<label for="sk">Khóa anon public</label><input id="sk" placeholder="eyJhbGciOi..." autocomplete="off">
+<button class="pri" type="submit">Lưu và tiếp tục</button><div class="gmsg"></div></form></div>
+<div class="gate" id="g-login" hidden><form id="f-login"><h1>Bán hàng Nga</h1><p class="mut">Đăng nhập một lần trên máy này, lần sau app tự nhớ.</p>
+<label for="le">Email</label><input id="le" type="email" autocomplete="username" required>
+<label for="lp">Mật khẩu</label><input id="lp" type="password" autocomplete="current-password" required>
+<button class="pri" id="lb" type="submit">Đăng nhập</button><div class="gmsg"></div>
+<button type="button" id="resetcfg" style="background:none;color:var(--mut);font-weight:500">Đổi dự án Supabase</button></form></div>
+<div id="app" hidden>
+
+<style>
+header{background:var(--red);color:#fff;padding:22px 0 18px}
+header h1{font-size:clamp(28px,5vw,44px);line-height:1.05;margin:0 0 4px;font-weight:700}
+header p{margin:0;opacity:.85;font-size:15px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:16px}
+.kpi{background:rgba(255,255,255,.1);border-radius:12px;padding:12px 14px}
+.kpi b{display:block;font-size:30px;line-height:1.1}.kpi b.g{color:var(--gold)}
+.kpi span{font-size:14px;opacity:.9}
+#note{margin-top:12px;font-size:14px;background:rgba(0,0,0,.2);border-radius:10px;padding:8px 12px;display:none}
+</style>
+<header>
+ <div class="wrap">
+  <h1>Bán hàng Nga</h1>
+  <p>Kẹo bánh &amp; thịt hộp nhập khẩu · khách Zalo, Facebook, tồn kho và quảng cáo ở một chỗ</p>
+  <div class="kpis">
+   <div class="kpi"><b id="k1" class="g">–</b><span>khách chờ trả lời</span></div>
+   <div class="kpi"><b id="k2">–</b><span>mặt hàng sắp hết / cận hạn</span></div>
+   <div class="kpi"><b id="k3">–</b><span>đơn chốt 7 ngày qua</span></div>
+   <div class="kpi"><b id="k4">–</b><span>chi phí quảng cáo / đơn</span></div>
+  </div>
+  <div id="note"></div>
+  <div class="tools"><button id="logout">Đăng xuất máy này</button></div>
+ </div>
+</header>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;padding:14px 14px 12px;text-decoration:none;color:var(--mut);font-weight:600;border-bottom:3px solid transparent}
+nav a.on{color:var(--redt);border-color:var(--red)}
+main{padding:20px 0 60px}
+section[data-v]{display:none}section[data-v].on{display:block}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.bar .f{display:flex;gap:8px;flex-wrap:wrap}.bar select{width:auto}
+</style>
+<nav><div class="wrap">
+ <a href="#hop-thu" data-t="hop-thu">Hộp thư</a>
+ <a href="#kho" data-t="kho">Kho hàng</a>
+ <a href="#chien-dich" data-t="chien-dich">Chiến dịch</a>
+ <a href="#ket-noi" data-t="ket-noi">Kết nối Zalo · FB</a>
+</div></nav>
+
+<main><div class="wrap">
+
+<style>
+.inbox{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:16px;min-height:60vh}
+.list{display:flex;flex-direction:column;gap:6px}
+.ci{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);padding:12px;font-weight:400}
+.ci.on{border-color:var(--red);box-shadow:inset 3px 0 0 var(--red)}
+.ci .t{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.ci b{font-weight:600}.ci p{margin:4px 0 0;color:var(--mut);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.det{border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;min-height:60vh}
+.det .hd{padding:14px;border-bottom:1px solid var(--line)}
+.det .meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:8px}
+.det .meta label{margin:0 0 2px}
+.msgs{flex:1;padding:14px;display:flex;flex-direction:column;gap:8px;overflow-y:auto;max-height:52vh}
+.m{max-width:80%;padding:8px 12px;border-radius:14px;background:var(--card);white-space:pre-wrap}
+.m.shop{align-self:flex-end;background:var(--red);color:#fff}
+.m small{display:block;opacity:.7;font-size:12px}
+.comp{padding:12px;border-top:1px solid var(--line);display:grid;gap:8px}
+.comp .r{display:flex;gap:8px;flex-wrap:wrap}.comp .r select{width:auto}
+.sug{background:var(--card);border:1px dashed var(--gold);border-radius:12px;padding:10px 12px;white-space:pre-wrap}
+.qr{padding:6px 10px;min-height:36px;font-size:14px}
+.empty{padding:40px 16px;text-align:center;color:var(--mut)}
+.back{display:none}
+@media(max-width:760px){.inbox{grid-template-columns:minmax(0,1fr)}.inbox.open .list{display:none}.inbox:not(.open) .det{display:none}.back{display:inline-block}}
+</style>
+<section data-v="hop-thu">
+ <div class="bar">
+  <div class="f">
+   <select id="fch" aria-label="Lọc kênh"><option value="">Tất cả kênh</option><option value="zalo">Zalo</option><option value="fb">Facebook</option></select>
+   <select id="fst" aria-label="Lọc trạng thái"><option value="">Mọi trạng thái</option><option value="moi">Chờ trả lời</option><option value="dang">Đang tư vấn</option><option value="chot">Đã chốt</option><option value="bo">Không mua</option></select>
+  </div>
+  <button class="pri" id="newc">+ Khách mới</button>
+ </div>
+ <div class="inbox" id="inbox">
+  <div class="list" id="clist"></div>
+  <div class="det" id="cdet"><div class="empty">Chọn một khách bên trái để xem tin nhắn.</div></div>
+ </div>
+</section>
+
+<style>
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:14px;color:var(--mut);font-weight:500}
+td.n{font-variant-numeric:tabular-nums}
+.acts{display:flex;gap:6px;flex-wrap:wrap}.acts button{padding:6px 10px;font-size:14px}
+</style>
+<section data-v="kho">
+ <div class="bar">
+  <div><h2>Kho hàng</h2><div class="mut">Hàng tồn nhiều hoặc cận hạn được đánh dấu để ưu tiên chạy quảng cáo.</div></div>
+  <button class="pri" id="newp">+ Thêm sản phẩm</button>
+ </div>
+ <table class="stack"><thead><tr><th>Sản phẩm</th><th>Loại</th><th>Tồn</th><th>Giá bán</th><th>Hạn dùng</th><th>Đã bán</th><th></th></tr></thead><tbody id="pbody"></tbody></table>
+</section>
+
+<style>
+.cgrid{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:20px}
+@media(max-width:860px){.cgrid{grid-template-columns:minmax(0,1fr)}}
+.box{border:1px solid var(--line);border-radius:14px;padding:16px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.plan .aud{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+.plan ul{margin:6px 0;padding-left:20px}
+.ad{border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0}
+.ad b{display:block}.ad p{margin:6px 0;white-space:pre-wrap}
+.camps{margin-top:28px}
+.cc{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.cc .t{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.cst{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:10px}
+.cst div{background:var(--card);border-radius:10px;padding:8px 10px}
+.cst b{display:block;font-size:20px}
+.cst input{padding:6px 8px}
+.hint{font-size:14px;color:var(--mut);margin-top:6px}
+.drop{display:block;border:2px dashed var(--line);border-radius:12px;padding:16px;text-align:center;color:var(--mut);cursor:pointer;margin-top:4px}
+.drop:hover,.drop.ov{border-color:var(--gold)}.drop input{display:none}
+.mprev{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin-top:8px}
+.mi{position:relative;border-radius:10px;overflow:hidden;background:var(--card);aspect-ratio:1}
+.mi img{width:100%;height:100%;object-fit:cover;display:block}
+.mi span{position:absolute;left:4px;bottom:4px;font-size:12px;background:rgba(0,0,0,.65);color:#fff;border-radius:6px;padding:1px 6px}
+.mi button{position:absolute;top:2px;right:2px;min-height:32px;width:32px;padding:0;background:rgba(0,0,0,.6);color:#fff;border-radius:99px}
+.vo{border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0}
+.vo video{width:100%;max-height:360px;border-radius:10px;background:#000;display:block;margin-bottom:8px}
+.vl{display:grid;grid-template-columns:70px minmax(0,1fr);gap:8px;align-items:start;margin:6px 0}
+.vl.on input{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.vl time{font-size:13px;color:var(--mut);padding-top:12px;font-variant-numeric:tabular-nums}
+.bud{margin:6px 0}.bud .row{display:flex;justify-content:space-between;gap:8px;font-size:15px}
+.bud .tr{height:10px;background:var(--card);border-radius:99px;overflow:hidden;margin:4px 0 2px}.bud .tr i{display:block;height:100%;background:var(--red)}
+.rev{background:var(--card);border-radius:10px;padding:10px 12px;margin:6px 0}
+</style>
+<section data-v="chien-dich">
+ <div class="cgrid">
+  <div class="box">
+   <h2>Lên chiến dịch mới</h2>
+   <div class="mut">Chọn sản phẩm, app soạn sẵn tệp khách hẹp, ngân sách, 3 mẫu bài và lời thuyết minh video từ thông tin sản phẩm và khách đã mua thật. Anh sửa lại tùy ý.</div>
+   <label for="cp">Sản phẩm</label><select id="cp"></select>
+   <div class="two">
+    <div><label for="cobj">Mục tiêu</label><select id="cobj"><option>Tin nhắn (Messenger/Zalo)</option><option>Doanh số</option><option>Tương tác bài viết</option></select></div>
+    <div><label for="cbud">Ngân sách/ngày (₫)</label><input id="cbud" type="number" inputmode="numeric" value="150000" step="10000"></div>
+   </div>
+   <div class="two">
+    <div><label for="cdays">Số ngày</label><input id="cdays" type="number" inputmode="numeric" value="7"></div>
+    <div><label for="carea">Khu vực giao</label><input id="carea" value="TP.HCM, bán kính 15km"></div>
+   </div>
+   <label for="cwho">Khách nào đang mua thật? (tùy chọn)</label>
+   <textarea id="cwho" placeholder="VD: chủ yếu mẹ bỉm 28-40 tuổi mua kẹo cho con, quán nhậu mua thịt hộp số lượng, người mua làm quà Tết..."></textarea>
+   <div class="hint" id="cwhohint"></div>
+   <label>Ảnh / video quảng cáo (tùy chọn)</label>
+   <label class="drop" id="drop" for="cmedia">Bấm để chọn ảnh, video, hoặc kéo thả vào đây<input id="cmedia" type="file" accept="image/*,video/*" multiple></label>
+   <div class="mprev" id="mprev"></div>
+   <div class="hint">Mỗi video được soạn sẵn lời thuyết minh chia theo giây, ngân sách được chia cho từng mẫu ảnh/video.</div>
+   <div class="two">
+        <div><label for="crate">Tốc độ đọc</label><select id="crate"><option value="0.9">Chậm</option><option value="1" selected>Vừa</option><option value="1.15">Nhanh</option></select></div>
+   </div>
+   <div style="margin-top:12px"><button class="pri" id="gen" style="width:100%">Soạn kế hoạch chiến dịch</button></div>
+   <div class="hint" id="genmsg"></div>
+  </div>
+  <div class="box plan" id="plan"><div class="empty">Kế hoạch chiến dịch sẽ hiện ở đây: tệp khách, ngân sách, nội dung bài, lời thuyết minh, và bản để dán vào Trình quản lý quảng cáo Facebook. Mọi ô đều sửa được.</div></div>
+ </div>
+ <div class="camps">
+  <h2>Chiến dịch đã lưu</h2>
+  <div class="mut">Gắn mỗi khách trong Hộp thư với chiến dịch họ đến từ, rồi nhập số tiền đã tiêu: app tự tính chi phí mỗi tin nhắn và mỗi đơn để biết tệp nào đúng.</div>
+  <div id="clist2" style="margin-top:12px"></div>
+ </div>
+</section>
+
+<style>
+.conn{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.conn .box h3{display:flex;gap:8px;align-items:center}
+.conn ol{padding-left:20px;margin:8px 0}
+</style>
+<section data-v="ket-noi">
+ <h2>Kết nối Zalo và Facebook</h2>
+ <p class="mut" style="max-width:70ch">Hiện app đang chạy ở chế độ nhập tay: anh thêm khách và dán tin nhắn vào Hộp thư. Để tin nhắn tự đổ về, cần thêm một máy chủ nhỏ nhận tin từ Zalo OA và Facebook Page rồi ghi vào app. Dưới đây là những gì cần chuẩn bị.</p>
+ <div class="conn">
+  <div class="box">
+   <h3><span class="tag fb">FB</span> Facebook Page &amp; Quảng cáo</h3>
+   <span class="tag">Chưa nối tự động</span>
+   <ol>
+    <li>Trang Facebook bán hàng (anh là quản trị viên).</li>
+    <li>Tài khoản quảng cáo trong Meta Business Suite.</li>
+    <li>Một ứng dụng Meta (developers.facebook.com) xin quyền nhận tin nhắn trang và quản lý quảng cáo; Meta duyệt mất vài ngày đến vài tuần.</li>
+    <li>Máy chủ nhận webhook để tin nhắn Messenger tự vào Hộp thư, và đọc chi tiêu chiến dịch về đây.</li>
+   </ol>
+  </div>
+  <div class="box">
+   <h3><span class="tag zalo">Zalo</span> Zalo Official Account</h3>
+   <span class="tag">Chưa nối tự động</span>
+   <ol>
+    <li>Zalo OA cho cửa hàng (đã xác thực).</li>
+    <li>Gói OA có quyền dùng API tin nhắn (gói trả phí của Zalo).</li>
+    <li>Ứng dụng trên developers.zalo.me liên kết với OA để lấy mã truy cập.</li>
+    <li>Cùng máy chủ webhook ở trên: tin nhắn Zalo OA đổ về Hộp thư, trả lời gửi ngược lại.</li>
+   </ol>
+   <p class="mut">Lưu ý: chỉ nhận được tin gửi tới Zalo OA, không nhận được tin gửi vào Zalo cá nhân.</p>
+  </div>
+ </div>
+</section>
+
+</div></main>
+
+<style>
+dialog{border:0;border-radius:16px;padding:20px;width:min(520px,94vw);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(20,10,12,.55)}
+dialog .r{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+</style>
+<dialog id="dlg"><form id="dform" method="dialog"><div id="dbody"></div><div class="r"><button type="button" id="dcancel">Hủy</button><button class="pri" id="dok" type="submit">Lưu</button></div></form></dialog>
+
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
